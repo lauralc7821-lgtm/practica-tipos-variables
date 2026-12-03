@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Práctica de tipos de variables</title>
+  <style>
+    /* =====================================================================
+       VARIABLES DE DISEÑO Y PALETA ACADÉMICA MODERNA
+       ===================================================================== */
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --border: #dbe3ee;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14);
+
+      /* Colores por tipo de variable */
+      --nom-main: #2563eb;
+      --nom-bg: #eff6ff;
+      --nom-border: #93c5fd;
+      --nom-text: #1e3a8a;
+
+      --ord-main: #7c3aed;
+      --ord-bg: #f5f3ff;
+      --ord-border: #c4b5fd;
+      --ord-text: #4c1d95;
+
+      --dis-main: #059669;
+      --dis-bg: #ecfdf5;
+      --dis-border: #6ee7b7;
+      --dis-text: #064e3b;
+
+      --con-main: #d97706;
+      --con-bg: #fffbeb;
+      --con-border: #fcd34d;
+      --con-text: #78350f;
+
+      /* Retroalimentación */
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --ok-text: #065f46;
+
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --err-text: #991b1b;
+
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* =====================================================================
+       TRANSICIÓN ENTRE PANTALLAS
+       ===================================================================== */
+    .screen {
+      display: none;
+      min-height: 100vh;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       1. PANTALLA DE INICIO
+       ===================================================================== */
+    #start-screen {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.08), transparent 36%),
+        radial-gradient(circle at 85% 80%, rgba(5, 150, 105, 0.08), transparent 38%),
+        var(--bg);
+    }
+
+    .start-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-lg);
+      max-width: 680px;
+      width: 100%;
+      padding: 46px 36px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .academic-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .start-title {
+      font-size: clamp(1.9rem, 4.5vw, 2.75rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .start-subtitle {
+      font-size: clamp(1rem, 2.2vw, 1.12rem);
+      color: var(--text-muted);
+      max-width: 520px;
+    }
+
+    .preview-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .preview-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .pill-nom { background: var(--nom-bg); color: var(--nom-text); border-color: var(--nom-border); }
+    .pill-ord { background: var(--ord-bg); color: var(--ord-text); border-color: var(--ord-border); }
+    .pill-dis { background: var(--dis-bg); color: var(--dis-text); border-color: var(--dis-border); }
+    .pill-con { background: var(--con-bg); color: var(--con-text); border-color: var(--con-border); }
+
+    .start-actions {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    /* Botón de flecha grande hacia la derecha */
+    .start-arrow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px 34px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .start-arrow-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.4);
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    }
+
+    .start-arrow-btn:active {
+      transform: translateY(0);
+    }
+
+    .start-arrow-btn svg {
+      width: 28px;
+      height: 28px;
+      transition: transform 0.25s ease;
+      animation: arrowNudge 2.2s ease-in-out infinite;
+    }
+
+    .start-arrow-btn:hover svg {
+      transform: translateX(6px);
+      animation: none;
+    }
+
+    @keyframes arrowNudge {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(5px); }
+    }
+
+    .start-guide-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-soft {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-soft:hover {
+      background: #eef2ff;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+      transform: translateY(-1px);
+    }
+
+    /* =====================================================================
+       2. PANTALLA DEL EJERCICIO
+       ===================================================================== */
+    #practice-screen {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    /* Barra superior compacta */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .topbar-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-badge strong {
+      color: #2563eb;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      min-height: 38px;
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-outline:active {
+      transform: scale(0.98);
+    }
+
+    .btn-help {
+      border-color: #bfdbfe;
+      background: #eff6ff;
+      color: #1e40af;
+    }
+
+    .btn-help:hover {
+      background: #dbeafe;
+      border-color: #60a5fa;
+    }
+
+    /* Contenedor principal del ejercicio */
+    .practice-main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 16px;
+    }
+
+    /* PARTE SUPERIOR: 4 Recuadros destino */
+    .boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .drop-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 14px;
+      min-height: 215px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+      cursor: pointer;
+    }
+
+    .drop-box-header {
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      padding-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .drop-box-toprow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drop-box-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .drop-box-count {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+    }
+
+    .drop-box-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Colores específicos de cada caja */
+    .drop-box[data-category="nominal"] {
+      border-top: 5px solid var(--nom-main);
+      background: linear-gradient(180deg, var(--nom-bg) 0%, #ffffff 42%);
+    }
+    .drop-box[data-category="nominal"] .drop-box-title { color: var(--nom-text); }
+
+    .drop-box[data-category="ordinal"] {
+      border-top: 5px solid var(--ord-main);
+      background: linear-gradient(180deg, var(--ord-bg) 0%, #ffffff 42%);
+    }
+    .drop-box[data-category="ordinal"] .drop-box-title { color: var(--ord-text); }
+
+    .drop-box[data-category="discreta"] {
+      border-top: 5px solid var(--dis-main);
+      background: linear-gradient(180deg, var(--dis-bg) 0%, #ffffff 42%);
+    }
+    .drop-box[data-category="discreta"] .drop-box-title { color: var(--dis-text); }
+
+    .drop-box[data-category="continua"] {
+      border-top: 5px solid var(--con-main);
+      background: linear-gradient(180deg, var(--con-bg) 0%, #ffffff 42%);
+    }
+    .drop-box[data-category="continua"] .drop-box-title { color: var(--con-text); }
+
+    /* Estados de interacción en las cajas */
+    .drop-box.drag-over {
+      transform: translateY(-4px) scale(1.015);
+      border-style: dashed;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.18);
+    }
+    .drop-box[data-category="nominal"].drag-over { border-color: var(--nom-main); background: var(--nom-bg); }
+    .drop-box[data-category="ordinal"].drag-over { border-color: var(--ord-main); background: var(--ord-bg); }
+    .drop-box[data-category="discreta"].drag-over { border-color: var(--dis-main); background: var(--dis-bg); }
+    .drop-box[data-category="continua"].drag-over { border-color: var(--con-main); background: var(--con-bg); }
+
+    .drop-box.ready-target:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #64748b;
+    }
+
+    .drop-box.pulse-ok {
+      animation: pulseOk 0.45s ease;
+    }
+
+    .drop-box.shake-err {
+      animation: shakeErr 0.42s ease;
+      border-color: #dc2626 !important;
+    }
+
+    @keyframes pulseOk {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shakeErr {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      45% { transform: translateX(7px); }
+      70% { transform: translateX(-4px); }
+      85% { transform: translateX(4px); }
+    }
+
+    /* Lista de variables ya clasificadas dentro de la caja */
+    .box-items {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .box-placeholder {
+      margin: auto;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      text-align: center;
+      padding: 12px 6px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      width: 100%;
+    }
+
+    .placed-tag {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      animation: popTag 0.25s ease;
+    }
+
+    .placed-tag .check-icon {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .drop-box[data-category="nominal"] .check-icon { background: var(--nom-main); }
+    .drop-box[data-category="ordinal"] .check-icon { background: var(--ord-main); }
+    .drop-box[data-category="discreta"] .check-icon { background: var(--dis-main); }
+    .drop-box[data-category="continua"] .check-icon { background: var(--con-main); }
+
+    @keyframes popTag {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ZONA INTERMEDIA: Barra de retroalimentación */
+    .feedback-bar {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 58px;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .feedback-bar.fb-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback-bar.fb-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .feedback-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .feedback-bar.fb-ok .feedback-icon {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .feedback-bar.fb-err .feedback-icon {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .feedback-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* PARTE INFERIOR CENTRAL: Bandeja de variables */
+    .tray-wrapper {
+      margin-top: auto;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .variables-tray {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 18px 20px 22px;
+      width: 100%;
+      max-width: 960px;
+      text-align: center;
+    }
+
+    .tray-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .tray-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tray-helper {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .cards-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      min-height: 76px;
+      align-items: center;
+    }
+
+    .var-card {
+      background: var(--surface-soft);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+    }
+
+    .var-card:hover {
+      background: #ffffff;
+      border-color: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14);
+    }
+
+    .var-card:active {
+      cursor: grabbing;
+    }
+
+    .var-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+
+    .var-card.selected {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1e3a8a;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .grip-dots {
+      color: #94a3b8;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .tray-empty-msg {
+      color: #059669;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 12px;
+    }
+
+    /* =====================================================================
+       3. MODALES (FINALIZACIÓN Y GUÍA DE USO / DOCENTE)
+       ===================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 24px;
+      box-shadow: var(--shadow-lg);
+      max-width: 480px;
+      width: 100%;
+      padding: 34px 28px;
+      text-align: center;
+      border: 1px solid var(--border);
+      animation: popModal 0.28s ease;
+    }
+
+    @keyframes popModal {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .trophy-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 20px rgba(5, 150, 105, 0.28);
+    }
+
+    .modal-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-sub {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .summary-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+    }
+
+    .summary-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #2563eb;
+    }
+
+    .summary-lbl {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.36);
+    }
+
+    /* MODAL DE GUÍA (ESTUDIANTE / DOCENTE) */
+    .guide-modal-card {
+      max-width: 720px;
+      padding: 0;
+      text-align: left;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 88vh;
+    }
+
+    .guide-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-soft);
+    }
+
+    .guide-header-text h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .guide-header-text p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .modal-close-x {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .modal-close-x:hover {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .guide-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .guide-tab {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .guide-tab:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .guide-tab.active {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1e3a8a;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+    }
+
+    .guide-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .mini-legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .legend-card {
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+
+    .legend-card strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 0.86rem;
+    }
+
+    .legend-nom { background: var(--nom-bg); border-color: var(--nom-border); color: var(--nom-text); }
+    .legend-ord { background: var(--ord-bg); border-color: var(--ord-border); color: var(--ord-text); }
+    .legend-dis { background: var(--dis-bg); border-color: var(--dis-border); color: var(--dis-text); }
+    .legend-con { background: var(--con-bg); border-color: var(--con-border); color: var(--con-text); }
+
+    .teacher-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .meta-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+    }
+
+    .meta-box h3,
+    .guide-section h3 {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #1e40af;
+      margin-bottom: 6px;
+    }
+
+    .guide-section {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .guide-section ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .callout-tip {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.87rem;
+    }
+
+    .callout-tip strong {
+      color: #92400e;
+    }
+
+    .guide-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       DISEÑO RESPONSIVO (TABLET Y MÓVIL)
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .boxes-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .drop-box {
+        min-height: 175px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .start-card {
+        padding: 34px 22px;
+      }
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .topbar-title {
+        font-size: 0.96rem;
+      }
+      .practice-main {
+        padding: 12px 12px 22px;
+      }
+      .boxes-grid {
+        gap: 10px;
+      }
+      .drop-box {
+        padding: 12px 10px;
+        min-height: 155px;
+      }
+      .drop-box-title {
+        font-size: 0.88rem;
+      }
+      .var-card {
+        font-size: 0.84rem;
+        padding: 9px 12px;
+      }
+      .tray-header {
+        justify-content: center;
+      }
+      .mini-legend,
+      .teacher-meta {
+        grid-template-columns: 1fr;
+      }
+      .guide-header,
+      .guide-tabs,
+      .guide-body,
+      .guide-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       1. PANTALLA DE INICIO
+       ===================================================================== -->
+  <section id="start-screen" class="screen active" aria-label="Pantalla de inicio">
+    <div class="start-card">
+      <div class="academic-badge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+        </svg>
+        Estadística Universitaria
+      </div>
+
+      <h1 class="start-title">Práctica de tipos de variables</h1>
+
+      <p class="start-subtitle">
+        Arrastra cada variable estadística hacia el recuadro del tipo de variable que le corresponde y comprueba tu razonamiento con retroalimentación inmediata.
+      </p>
+
+      <div class="preview-pills" aria-hidden="true">
+        <span class="preview-pill pill-nom">Cualitativa Nominal</span>
+        <span class="preview-pill pill-ord">Cualitativa Ordinal</span>
+        <span class="preview-pill pill-dis">Cuantitativa Discreta</span>
+        <span class="preview-pill pill-con">Cuantitativa Continua</span>
+      </div>
+
+      <div class="start-actions">
+        <button type="button" id="btn-start" class="start-arrow-btn" aria-label="Comenzar práctica de tipos de variables">
+          <span>Comenzar práctica</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+
+        <div class="start-guide-row">
+          <button type="button" id="btn-start-student-guide" class="btn-soft">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span>¿Cómo funciona?</span>
+          </button>
+          <button type="button" id="btn-start-teacher-guide" class="btn-soft">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            <span>Guía para el docente</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       2. PANTALLA DEL EJERCICIO
+       ===================================================================== -->
+  <section id="practice-screen" class="screen" aria-label="Pantalla del ejercicio">
+    <!-- Barra superior compacta -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <button type="button" id="btn-home" class="btn-outline" title="Volver a la pantalla de inicio">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+            <span>Inicio</span>
+          </button>
+          <span class="topbar-title">Práctica de tipos de variables</span>
+        </div>
+
+        <div class="topbar-stats">
+          <span class="stat-badge" id="progress-badge"><strong>0 / 12</strong> clasificadas</span>
+          <span class="stat-badge" id="attempts-badge">Aciertos: <strong>0</strong> · Intentos: <strong>0</strong></span>
+          <button type="button" id="btn-practice-guide" class="btn-outline btn-help" title="Ver instrucciones para estudiantes y guía docente">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span>¿Cómo funciona?</span>
+          </button>
+          <button type="button" id="btn-reset" class="btn-outline" title="Reiniciar y barajar variables">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+            <span>Reiniciar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="practice-main">
+      <!-- PARTE SUPERIOR: 4 recuadros destino -->
+      <section class="boxes-grid" aria-label="Recuadros de tipos de variables">
+        <div class="drop-box" data-category="nominal" tabindex="0" role="region" aria-label="Cualitativa Nominal">
+          <div class="drop-box-header">
+            <div class="drop-box-toprow">
+              <h2 class="drop-box-title">Cualitativa Nominal</h2>
+              <span class="drop-box-count" id="count-nominal">0 / 3</span>
+            </div>
+            <p class="drop-box-sub">Categorías sin orden natural</p>
+          </div>
+          <div class="box-items" id="items-nominal">
+            <div class="box-placeholder">Suelta o toca aquí</div>
+          </div>
+        </div>
+
+        <div class="drop-box" data-category="ordinal" tabindex="0" role="region" aria-label="Cualitativa Ordinal">
+          <div class="drop-box-header">
+            <div class="drop-box-toprow">
+              <h2 class="drop-box-title">Cualitativa Ordinal</h2>
+              <span class="drop-box-count" id="count-ordinal">0 / 3</span>
+            </div>
+            <p class="drop-box-sub">Categorías con jerarquía u orden</p>
+          </div>
+          <div class="box-items" id="items-ordinal">
+            <div class="box-placeholder">Suelta o toca aquí</div>
+          </div>
+        </div>
+
+        <div class="drop-box" data-category="discreta" tabindex="0" role="region" aria-label="Cuantitativa Discreta">
+          <div class="drop-box-header">
+            <div class="drop-box-toprow">
+              <h2 class="drop-box-title">Cuantitativa Discreta</h2>
+              <span class="drop-box-count" id="count-discreta">0 / 3</span>
+            </div>
+            <p class="drop-box-sub">Conteos, valores enteros aislados</p>
+          </div>
+          <div class="box-items" id="items-discreta">
+            <div class="box-placeholder">Suelta o toca aquí</div>
+          </div>
+        </div>
+
+        <div class="drop-box" data-category="continua" tabindex="0" role="region" aria-label="Cuantitativa Continua">
+          <div class="drop-box-header">
+            <div class="drop-box-toprow">
+              <h2 class="drop-box-title">Cuantitativa Continua</h2>
+              <span class="drop-box-count" id="count-continua">0 / 3</span>
+            </div>
+            <p class="drop-box-sub">Mediciones, admite decimales</p>
+          </div>
+          <div class="box-items" id="items-continua">
+            <div class="box-placeholder">Suelta o toca aquí</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ZONA INTERMEDIA: Retroalimentación pedagógica -->
+      <section id="feedback-bar" class="feedback-bar" aria-live="polite">
+        <div id="feedback-icon" class="feedback-icon">i</div>
+        <div id="feedback-text" class="feedback-text">
+          Arrastra una variable hacia su recuadro superior, o haz clic en una tarjeta y luego en el recuadro correspondiente.
+        </div>
+      </section>
+
+      <!-- PARTE INFERIOR CENTRAL: Bandeja de variables estadísticas -->
+      <section class="tray-wrapper" aria-label="Bandeja de variables estadísticas">
+        <div class="variables-tray">
+          <div class="tray-header">
+            <span class="tray-title">Variables estadísticas por clasificar</span>
+            <span id="tray-helper" class="tray-helper">Arrastra una tarjeta o tócala para seleccionarla</span>
+          </div>
+          <div id="cards-container" class="cards-container"></div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- =====================================================================
+       3. MODAL DE FINALIZACIÓN
+       ===================================================================== -->
+  <div id="finish-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="trophy-circle" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h2 id="modal-title" class="modal-title">¡Excelente trabajo!</h2>
+      <p class="modal-sub">Clasificaste correctamente las 12 variables estadísticas.</p>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div id="sum-first-try" class="summary-val">0 / 12</div>
+          <div class="summary-lbl">Aciertos al primer intento</div>
+        </div>
+        <div class="summary-box">
+          <div id="sum-accuracy" class="summary-val">100%</div>
+          <div class="summary-lbl">Precisión global</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-play-again" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+          </svg>
+          <span>Practicar de nuevo</span>
+        </button>
+        <button type="button" id="btn-close-modal" class="btn-outline">Ver mis recuadros</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. MODAL DE INSTRUCCIONES (ESTUDIANTES Y DOCENTE)
+       ===================================================================== -->
+  <div id="guide-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal-card guide-modal-card">
+      <div class="guide-header">
+        <div class="guide-header-text">
+          <h2 id="guide-modal-title">¿Cómo funciona esta actividad?</h2>
+          <p>Instrucciones paso a paso para estudiantes y orientaciones pedagógicas para docentes</p>
+        </div>
+        <button type="button" id="btn-close-guide-x" class="modal-close-x" aria-label="Cerrar guía">&times;</button>
+      </div>
+
+      <div class="guide-tabs" role="tablist" aria-label="Tipo de guía">
+        <button type="button" id="tab-student" class="guide-tab active" role="tab" aria-selected="true" aria-controls="panel-student">
+          Para estudiantes
+        </button>
+        <button type="button" id="tab-teacher" class="guide-tab" role="tab" aria-selected="false" aria-controls="panel-teacher">
+          Guía para el docente
+        </button>
+      </div>
+
+      <div class="guide-body">
+        <!-- PESTAÑA 1: ESTUDIANTES -->
+        <div id="panel-student" class="tab-panel active" role="tabpanel" aria-labelledby="tab-student">
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div><strong>Observa las 12 tarjetas:</strong> En la bandeja inferior encontrarás 12 variables estadísticas mezcladas al azar. Cada recuadro superior debe quedar con exactamente <strong>3 variables</strong>.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div><strong>Clasifica cada variable de dos formas:</strong> En computador puedes <strong>arrastrar y soltar</strong> la tarjeta dentro del recuadro elegido; en celular, tableta o tablero también puedes <strong>tocar la tarjeta</strong> para seleccionarla y luego <strong>tocar el recuadro</strong>.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div><strong>Lee la retroalimentación inmediata:</strong> Si aciertas, la tarjeta queda fijada y verás la explicación del porqué. Si te equivocas, la tarjeta vuelve a la bandeja y recibirás una <strong>pista conceptual</strong> para volver a intentarlo.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">4</span>
+              <div><strong>Revisa tu desempeño final:</strong> Al completar las 12 variables verás tus <em>aciertos al primer intento</em> y tu <em>precisión global</em>. Puedes usar <strong>Reiniciar</strong> en cualquier momento para practicar de nuevo con un orden distinto.</div>
+            </li>
+          </ol>
+
+          <div class="mini-legend">
+            <div class="legend-card legend-nom">
+              <strong>Cualitativa Nominal</strong>
+              Etiquetas o categorías sin orden natural (ej. color, profesión).
+            </div>
+            <div class="legend-card legend-ord">
+              <strong>Cualitativa Ordinal</strong>
+              Categorías con jerarquía u orden claro (ej. bajo, medio, alto).
+            </div>
+            <div class="legend-card legend-dis">
+              <strong>Cuantitativa Discreta</strong>
+              Cantidades por conteo en números enteros (0, 1, 2, 3...).
+            </div>
+            <div class="legend-card legend-con">
+              <strong>Cuantitativa Continua</strong>
+              Cantidades por medición que admiten decimales en un intervalo.
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 2: DOCENTE -->
+        <div id="panel-teacher" class="tab-panel" role="tabpanel" aria-labelledby="tab-teacher">
+          <div class="teacher-meta">
+            <div class="meta-box">
+              <h3>Objetivo de aprendizaje</h3>
+              <p>Clasificar variables estadísticas en cualitativas (nominales y ordinales) y cuantitativas (discretas y continuas), justificando la elección según su naturaleza (etiquetas, jerarquías, conteos o mediciones).</p>
+            </div>
+            <div class="meta-box">
+              <h3>Duración y dinámica</h3>
+              <p><strong>10 a 15 minutos.</strong> Funciona de manera individual (PC, tableta o celular) o proyectada en clase para resolver y debatir cada tarjeta en grupo.</p>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <h3>Conocimientos previos sugeridos</h3>
+            <ul>
+              <li>Distinguir entre atributos cualitativos (categorías) y magnitudes cuantitativas (cantidades numéricas).</li>
+              <li>Reconocer cuándo un conjunto de categorías posee un orden o jerarquía natural.</li>
+              <li>Diferenciar entre valores enteros obtenidos por conteo y valores decimales obtenidos por medición.</li>
+            </ul>
+          </div>
+
+          <div class="guide-section">
+            <h3>Cómo conducir la actividad paso a paso</h3>
+            <ul>
+              <li><strong>Inicio:</strong> Al pulsar <em>Comenzar práctica</em>, las 12 variables (3 por categoría) se barajan automáticamente. Cada recuadro muestra una pista breve y su contador (0/3).</li>
+              <li><strong>Mediación durante el ejercicio:</strong> Invite a los estudiantes a justificar su elección antes de soltar la tarjeta. Ante un error, la barra central entrega una pista sin revelar la respuesta, lo que permite guiar la reflexión.</li>
+              <li><strong>Cierre y socialización:</strong> Al terminar, la ventana de resumen muestra <em>aciertos al primer intento</em> y <em>precisión global</em>. Use el botón <strong>Ver mis recuadros</strong> para dejar las 4 columnas visibles y repasar en plenaria por qué cada variable pertenece a su categoría.</li>
+            </ul>
+          </div>
+
+          <div class="callout-tip">
+            <strong>Casos clave para discutir en clase:</strong> El recurso incluye dos variables diseñadas intencionalmente para provocar discusión conceptual: <em>Número de documento (cédula)</em> —usa dígitos pero es <strong>Cualitativa Nominal</strong> porque solo identifica y no se promedia— y <em>Estrato socioeconómico (1 al 6)</em> —es <strong>Cualitativa Ordinal</strong> porque los números codifican niveles jerárquicos y no cantidades medibles.
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-footer">
+        <button type="button" id="btn-close-guide" class="btn-primary">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================================================================
+         BANCO DE 12 VARIABLES UNIVERSITARIAS (3 POR CATEGORÍA)
+         =================================================================== */
+      const VARIABLES = [
+        // Cualitativa Nominal
+        {
+          id: 'v1',
+          label: 'Carrera universitaria',
+          category: 'nominal',
+          okMsg: '¡Correcto! "Carrera universitaria" es Cualitativa Nominal: agrupa en categorías sin ningún orden jerárquico natural.',
+          hint: 'Pista: Piensa si "Ingeniería", "Derecho" o "Medicina" son números o tienen un orden de mayor a menor.'
+        },
+        {
+          id: 'v2',
+          label: 'Tipo de sangre (A, B, AB, O)',
+          category: 'nominal',
+          okMsg: '¡Correcto! "Tipo de sangre" es Cualitativa Nominal: clasifica una cualidad biológica en etiquetas sin jerarquía.',
+          hint: 'Pista: Los grupos sanguíneos son etiquetas de clasificación; ningún tipo es "mayor" ni más alto que otro.'
+        },
+        {
+          id: 'v3',
+          label: 'Número de documento (cédula)',
+          category: 'nominal',
+          okMsg: '¡Muy bien! Aunque usa dígitos, el número de cédula es Cualitativa Nominal: solo identifica personas y no tiene sentido promediarlo.',
+          hint: '¡Ojo con el caso trampa! Aunque son números, ¿tiene sentido sumar o promediar dos cédulas? Solo actúan como etiquetas.'
+        },
+
+        // Cualitativa Ordinal
+        {
+          id: 'v4',
+          label: 'Nivel de satisfacción (Bajo, Medio, Alto)',
+          category: 'ordinal',
+          okMsg: '¡Correcto! "Nivel de satisfacción" es Cualitativa Ordinal: son categorías no numéricas que siguen una jerarquía clara.',
+          hint: 'Pista: No son cantidades medibles, pero sus categorías sí tienen un orden natural creciente (Bajo < Medio < Alto).'
+        },
+        {
+          id: 'v5',
+          label: 'Medalla olímpica (Oro, Plata, Bronce)',
+          category: 'ordinal',
+          okMsg: '¡Correcto! "Medalla olímpica" es Cualitativa Ordinal: representa puestos ordenados jerárquicamente sin distancias numéricas fijas.',
+          hint: 'Pista: Son categorías cualitativas, pero existe un orden evidente de mérito entre Oro, Plata y Bronce.'
+        },
+        {
+          id: 'v6',
+          label: 'Estrato socioeconómico (1 al 6)',
+          category: 'ordinal',
+          okMsg: '¡Muy bien! El estrato socioeconómico es Cualitativa Ordinal: los números 1 a 6 codifican niveles jerárquicos ordenados, no conteos ni mediciones exactas.',
+          hint: '¡Caso clásico! Aunque se escriba del 1 al 6, el estrato clasifica niveles ordenados; el estrato 4 no es "el doble" del estrato 2.'
+        },
+
+        // Cuantitativa Discreta
+        {
+          id: 'v7',
+          label: 'Número de materias inscritas',
+          category: 'discreta',
+          okMsg: '¡Correcto! "Número de materias inscritas" es Cuantitativa Discreta: surge de un conteo y solo toma valores enteros (0, 1, 2, 3...).',
+          hint: 'Pista: Es una cantidad numérica que se obtiene contando. ¿Un estudiante puede inscribir 4.3 materias?'
+        },
+        {
+          id: 'v8',
+          label: 'Cantidad de hermanos',
+          category: 'discreta',
+          okMsg: '¡Correcto! "Cantidad de hermanos" es Cuantitativa Discreta: es un conteo de valores enteros aislados sin decimales intermedios.',
+          hint: 'Pista: Proviene de contar personas y solo admite números enteros exactos.'
+        },
+        {
+          id: 'v9',
+          label: 'Número de libros leídos al año',
+          category: 'discreta',
+          okMsg: '¡Correcto! "Número de libros leídos al año" es Cuantitativa Discreta: representa un conteo de unidades completas.',
+          hint: 'Pista: Es un conteo numérico en unidades enteras (0, 1, 2, 5...).'
+        },
+
+        // Cuantitativa Continua
+        {
+          id: 'v10',
+          label: 'Estatura de un estudiante (cm)',
+          category: 'continua',
+          okMsg: '¡Correcto! "Estatura" es Cuantitativa Continua: proviene de una medición física y puede tomar infinitos valores decimales (ej. 172.4 cm).',
+          hint: 'Pista: Es una magnitud física que se mide con instrumento y admite decimales intermedios.'
+        },
+        {
+          id: 'v11',
+          label: 'Tiempo de recorrido a la universidad (min)',
+          category: 'continua',
+          okMsg: '¡Correcto! "Tiempo de recorrido" es Cuantitativa Continua: el tiempo se mide en una escala continua y admite fracciones (ej. 24.5 min).',
+          hint: 'Pista: El tiempo es una medición continua; entre 20 y 21 minutos existen infinitos valores posibles.'
+        },
+        {
+          id: 'v12',
+          label: 'Temperatura corporal (°C)',
+          category: 'continua',
+          okMsg: '¡Correcto! "Temperatura corporal" es Cuantitativa Continua: se mide con termómetro y toma valores decimales dentro de un intervalo (ej. 36.7 °C).',
+          hint: 'Pista: Es una medición numérica que admite decimales como 36.5 °C o 37.2 °C.'
+        }
+      ];
+
+      /* ===================================================================
+         ESTADO DE LA APLICACIÓN
+         =================================================================== */
+      const state = {
+        remaining: [],
+        placed: { nominal: [], ordinal: [], discreta: [], continua: [] },
+        selectedId: null,
+        draggedId: null,
+        attempts: 0,
+        correct: 0,
+        failedOnce: new Set(),
+        firstTryCount: 0
+      };
+
+      /* ===================================================================
+         REFERENCIAS AL DOM
+         =================================================================== */
+      const startScreen = document.getElementById('start-screen');
+      const practiceScreen = document.getElementById('practice-screen');
+      const btnStart = document.getElementById('btn-start');
+      const btnHome = document.getElementById('btn-home');
+      const btnReset = document.getElementById('btn-reset');
+
+      const progressBadge = document.getElementById('progress-badge');
+      const attemptsBadge = document.getElementById('attempts-badge');
+      const feedbackBar = document.getElementById('feedback-bar');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackText = document.getElementById('feedback-text');
+      const cardsContainer = document.getElementById('cards-container');
+      const trayHelper = document.getElementById('tray-helper');
+      const dropBoxes = document.querySelectorAll('.drop-box');
+
+      const finishModal = document.getElementById('finish-modal');
+      const sumFirstTry = document.getElementById('sum-first-try');
+      const sumAccuracy = document.getElementById('sum-accuracy');
+      const btnPlayAgain = document.getElementById('btn-play-again');
+      const btnCloseModal = document.getElementById('btn-close-modal');
+
+      // Referencias del modal de guía
+      const guideModal = document.getElementById('guide-modal');
+      const btnStartStudentGuide = document.getElementById('btn-start-student-guide');
+      const btnStartTeacherGuide = document.getElementById('btn-start-teacher-guide');
+      const btnPracticeGuide = document.getElementById('btn-practice-guide');
+      const btnCloseGuide = document.getElementById('btn-close-guide');
+      const btnCloseGuideX = document.getElementById('btn-close-guide-x');
+      const tabStudent = document.getElementById('tab-student');
+      const tabTeacher = document.getElementById('tab-teacher');
+      const panelStudent = document.getElementById('panel-student');
+      const panelTeacher = document.getElementById('panel-teacher');
+
+      /* ===================================================================
+         UTILIDADES
+         =================================================================== */
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function setFeedback(type, message) {
+        feedbackBar.classList.remove('fb-ok', 'fb-err');
+        if (type === 'ok') {
+          feedbackBar.classList.add('fb-ok');
+          feedbackIcon.textContent = '✓';
+        } else if (type === 'err') {
+          feedbackBar.classList.add('fb-err');
+          feedbackIcon.textContent = '!';
+        } else {
+          feedbackIcon.textContent = 'i';
+        }
+        feedbackText.textContent = message;
+      }
+
+      /* ===================================================================
+         CONTROL DEL MODAL DE GUÍA (ESTUDIANTE / DOCENTE)
+         =================================================================== */
+      function setGuideTab(tabName) {
+        const isTeacher = tabName === 'teacher';
+        tabStudent.classList.toggle('active', !isTeacher);
+        tabStudent.setAttribute('aria-selected', String(!isTeacher));
+        panelStudent.classList.toggle('active', !isTeacher);
+
+        tabTeacher.classList.toggle('active', isTeacher);
+        tabTeacher.setAttribute('aria-selected', String(isTeacher));
+        panelTeacher.classList.toggle('active', isTeacher);
+      }
+
+      function openGuideModal(initialTab) {
+        setGuideTab(initialTab || 'student');
+        guideModal.classList.add('show');
+      }
+
+      function closeGuideModal() {
+        guideModal.classList.remove('show');
+      }
+
+      btnStartStudentGuide.addEventListener('click', () => openGuideModal('student'));
+      btnStartTeacherGuide.addEventListener('click', () => openGuideModal('teacher'));
+      btnPracticeGuide.addEventListener('click', () => openGuideModal('student'));
+      btnCloseGuide.addEventListener('click', closeGuideModal);
+      btnCloseGuideX.addEventListener('click', closeGuideModal);
+      tabStudent.addEventListener('click', () => setGuideTab('student'));
+      tabTeacher.addEventListener('click', () => setGuideTab('teacher'));
+
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) closeGuideModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (guideModal.classList.contains('show')) closeGuideModal();
+          if (finishModal.classList.contains('show')) finishModal.classList.remove('show');
+        }
+      });
+
+      /* ===================================================================
+         NAVEGACIÓN ENTRE PANTALLAS
+         =================================================================== */
+      function showScreen(target) {
+        if (target === 'practice') {
+          startScreen.classList.remove('active');
+          practiceScreen.classList.add('active');
+        } else {
+          practiceScreen.classList.remove('active');
+          startScreen.classList.add('active');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ===================================================================
+         INICIALIZACIÓN / REINICIO DEL EJERCICIO
+         =================================================================== */
+      function initPractice() {
+        state.remaining = shuffleArray(VARIABLES);
+        state.placed = { nominal: [], ordinal: [], discreta: [], continua: [] };
+        state.selectedId = null;
+        state.draggedId = null;
+        state.attempts = 0;
+        state.correct = 0;
+        state.failedOnce.clear();
+        state.firstTryCount = 0;
+
+        finishModal.classList.remove('show');
+        setFeedback(
+          'info',
+          'Arrastra una variable hacia su recuadro superior, o haz clic en una tarjeta y luego en el recuadro correspondiente.'
+        );
+        renderAll();
+      }
+
+      /* ===================================================================
+         RENDERIZADO DE INTERFAZ
+         =================================================================== */
+      function renderStats() {
+        progressBadge.innerHTML = `<strong>${state.correct} / ${VARIABLES.length}</strong> clasificadas`;
+        attemptsBadge.innerHTML = `Aciertos: <strong>${state.correct}</strong> · Intentos: <strong>${state.attempts}</strong>`;
+      }
+
+      function renderBoxes() {
+        ['nominal', 'ordinal', 'discreta', 'continua'].forEach((cat) => {
+          const itemsEl = document.getElementById(`items-${cat}`);
+          const countEl = document.getElementById(`count-${cat}`);
+          const list = state.placed[cat];
+
+          countEl.textContent = `${list.length} / 3`;
+          itemsEl.innerHTML = '';
+
+          if (list.length === 0) {
+            const ph = document.createElement('div');
+            ph.className = 'box-placeholder';
+            ph.textContent = 'Suelta o toca aquí';
+            itemsEl.appendChild(ph);
+          } else {
+            list.forEach((v) => {
+              const tag = document.createElement('div');
+              tag.className = 'placed-tag';
+              tag.innerHTML = `<span class="check-icon">✓</span><span>${v.label}</span>`;
+              itemsEl.appendChild(tag);
+            });
+          }
+        });
+
+        // Resaltar estado clickable en las cajas cuando hay tarjeta seleccionada
+        dropBoxes.forEach((box) => {
+          box.classList.toggle('ready-target', Boolean(state.selectedId));
+        });
+      }
+
+      function renderTray() {
+        cardsContainer.innerHTML = '';
+
+        if (state.remaining.length === 0) {
+          trayHelper.textContent = '¡Todas las variables fueron clasificadas!';
+          const doneMsg = document.createElement('div');
+          doneMsg.className = 'tray-empty-msg';
+          doneMsg.textContent = '✓ Completaste las 12 variables estadísticas.';
+          cardsContainer.appendChild(doneMsg);
+          return;
+        }
+
+        trayHelper.textContent = state.selectedId
+          ? 'Tarjeta seleccionada: ahora haz clic en uno de los 4 recuadros superiores'
+          : 'Arrastra una tarjeta o tócala para seleccionarla';
+
+        state.remaining.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'var-card';
+          if (state.selectedId === item.id) card.classList.add('selected');
+          card.setAttribute('draggable', 'true');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-pressed', state.selectedId === item.id ? 'true' : 'false');
+          card.dataset.id = item.id;
+
+          card.innerHTML = `
+            <span class="grip-dots" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="9" cy="6" r="2"/><circle cx="15" cy="6" r="2"/>
+                <circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/>
+                <circle cx="9" cy="18" r="2"/><circle cx="15" cy="18" r="2"/>
+              </svg>
+            </span>
+            <span>${item.label}</span>
+          `;
+
+          // 1) Interacción Drag & Drop
+          card.addEventListener('dragstart', (e) => {
+            state.draggedId = item.id;
+            state.selectedId = null;
+            card.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', item.id);
+          });
+
+          card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+            state.draggedId = null;
+            dropBoxes.forEach((b) => b.classList.remove('drag-over'));
+          });
+
+          // 2) Interacción por clic / toque (ideal para tabletas y celulares)
+          const toggleSelect = () => {
+            state.selectedId = state.selectedId === item.id ? null : item.id;
+            renderTray();
+            renderBoxes();
+          };
+
+          card.addEventListener('click', toggleSelect);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleSelect();
+            }
+          });
+
+          cardsContainer.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderStats();
+        renderBoxes();
+        renderTray();
+      }
+
+      /* ===================================================================
+         EVALUACIÓN DE CLASIFICACIÓN
+         =================================================================== */
+      function evaluatePlacement(variableId, targetCategory, boxElement) {
+        const variable = state.remaining.find((v) => v.id === variableId);
+        if (!variable) return;
+
+        state.attempts += 1;
+
+        if (variable.category === targetCategory) {
+          // Acierto
+          state.correct += 1;
+          if (!state.failedOnce.has(variable.id)) {
+            state.firstTryCount += 1;
+          }
+          state.placed[targetCategory].push(variable);
+          state.remaining = state.remaining.filter((v) => v.id !== variable.id);
+          state.selectedId = null;
+
+          // Animación positiva en el recuadro
+          boxElement.classList.remove('pulse-ok', 'shake-err');
+          void boxElement.offsetWidth;
+          boxElement.classList.add('pulse-ok');
+
+          setFeedback('ok', variable.okMsg);
+          renderAll();
+
+          // Comprobar finalización
+          if (state.remaining.length === 0) {
+            setTimeout(showFinishModal, 420);
+          }
+        } else {
+          // Error: registrar fallo y dar pista conceptual
+          state.failedOnce.add(variable.id);
+          state.selectedId = null;
+
+          boxElement.classList.remove('shake-err', 'pulse-ok');
+          void boxElement.offsetWidth;
+          boxElement.classList.add('shake-err');
+
+          setFeedback('err', `Aún no corresponde a ese recuadro. ${variable.hint}`);
+          renderAll();
+        }
+      }
+
+      function showFinishModal() {
+        const accuracy = state.attempts > 0
+          ? Math.round((state.correct / state.attempts) * 100)
+          : 100;
+        sumFirstTry.textContent = `${state.firstTryCount} / ${VARIABLES.length}`;
+        sumAccuracy.textContent = `${accuracy}%`;
+        finishModal.classList.add('show');
+      }
+
+      /* ===================================================================
+         EVENTOS DE LOS 4 RECUADROS DESTINO
+         =================================================================== */
+      dropBoxes.forEach((box) => {
+        const category = box.dataset.category;
+
+        box.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          box.classList.add('drag-over');
+        });
+
+        box.addEventListener('dragleave', () => {
+          box.classList.remove('drag-over');
+        });
+
+        box.addEventListener('drop', (e) => {
+          e.preventDefault();
+          box.classList.remove('drag-over');
+          const id = e.dataTransfer.getData('text/plain') || state.draggedId;
+          if (id) {
+            evaluatePlacement(id, category, box);
+          }
+        });
+
+        // Soporte clic/toque cuando hay una variable seleccionada
+        const handleBoxClick = () => {
+          if (state.selectedId) {
+            evaluatePlacement(state.selectedId, category, box);
+          }
+        };
+
+        box.addEventListener('click', handleBoxClick);
+        box.addEventListener('keydown', (e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && state.selectedId) {
+            e.preventDefault();
+            handleBoxClick();
+          }
+        });
+      });
+
+      /* ===================================================================
+         EVENTOS DE BOTONES PRINCIPALES
+         =================================================================== */
+      btnStart.addEventListener('click', () => {
+        initPractice();
+        showScreen('practice');
+      });
+
+      btnHome.addEventListener('click', () => {
+        showScreen('start');
+      });
+
+      btnReset.addEventListener('click', () => {
+        initPractice();
+      });
+
+      btnPlayAgain.addEventListener('click', () => {
+        initPractice();
+      });
+
+      btnCloseModal.addEventListener('click', () => {
+        finishModal.classList.remove('show');
+      });
+
+      // Inicialización inicial silenciosa
+      initPractice();
+    })();
+  </script>
+</body>
+</html>
